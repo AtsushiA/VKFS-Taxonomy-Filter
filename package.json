@@ -1,0 +1,14 @@
+{
+	"name": "vkfs-taxonomy-filter",
+	"version": "1.0.0",
+	"description": "VKFS Taxonomy Filter - Extension for VK Filter Search Pro",
+	"scripts": {
+		"build": "wp-scripts build",
+		"start": "wp-scripts start",
+		"lint:js": "wp-scripts lint-js",
+		"zip": "npm run build && bash bin/build-zip.sh"
+	},
+	"devDependencies": {
+		"@wordpress/scripts": "^30.0.0"
+	}
+}
