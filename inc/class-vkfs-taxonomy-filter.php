@@ -200,8 +200,15 @@ class VKFS_Taxonomy_Filter {
 			return $pre_render;
 		}
 
-		$excluded_term_ids = ! empty( $block['attrs']['excludedTermIds'] )
-			? array_map( 'intval', $block['attrs']['excludedTermIds'] )
+		$excluded_term_ids = ( ! empty( $block['attrs']['excludedTermIds'] ) && is_array( $block['attrs']['excludedTermIds'] ) )
+			? array_values(
+				array_filter(
+					array_map( 'intval', array_filter( $block['attrs']['excludedTermIds'], 'is_scalar' ) ),
+					function ( $term_id ) {
+						return $term_id > 0;
+					}
+				)
+			)
 			: array();
 
 		if ( ! empty( $excluded_term_ids ) ) {
