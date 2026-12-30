@@ -108,21 +108,43 @@ class VKFS_Taxonomy_Filter {
 			array(
 				'methods'             => 'GET',
 				'callback'            => array( $this, 'get_terms_for_taxonomy' ),
-				'permission_callback' => function () {
-					return current_user_can( 'edit_posts' );
-				},
+				'permission_callback' => array( $this, 'get_terms_permissions_check' ),
 				'args'                => array(
 					'taxonomy' => array(
 						'required'          => true,
 						'type'              => 'string',
 						'sanitize_callback' => 'sanitize_key',
 						'validate_callback' => function ( $taxonomy ) {
-							return taxonomy_exists( $taxonomy );
+							return taxonomy_exists( sanitize_key( $taxonomy ) );
 						},
 					),
 				),
 			)
 		);
+	}
+
+	/**
+	 * タームリスト取得 API の権限チェック
+	 *
+	 * 管理画面に表示されるタクソノミー（show_ui）で、かつ現在のユーザーが
+	 * タームを割り当てられる（assign_terms）場合のみ許可する。
+	 * 非公開・内部用タクソノミー（nav_menu など）のターム名が
+	 * 投稿者権限のユーザーに漏れるのを防ぐ。
+	 *
+	 * @param WP_REST_Request $request REST リクエスト.
+	 * @return bool
+	 */
+	public function get_terms_permissions_check( $request ) {
+		if ( ! current_user_can( 'edit_posts' ) ) {
+			return false;
+		}
+
+		$taxonomy_object = get_taxonomy( sanitize_key( (string) $request['taxonomy'] ) );
+		if ( ! $taxonomy_object || empty( $taxonomy_object->show_ui ) ) {
+			return false;
+		}
+
+		return current_user_can( $taxonomy_object->cap->assign_terms );
 	}
 
 	/**
