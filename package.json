@@ -1,6 +1,6 @@
 {
 	"name": "vkfs-taxonomy-filter",
-	"version": "1.0.0",
+	"version": "1.0.1",
 	"description": "VKFS Taxonomy Filter - Extension for VK Filter Search Pro",
 	"scripts": {
 		"build": "wp-scripts build",
